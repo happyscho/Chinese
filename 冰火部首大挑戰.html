@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>冰火部首大挑戰 - 國小二年級國字遊戲</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Noto Sans TC -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overflow-x: hidden;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 50%, #ffedd5 100%);
+        }
+
+        /* 可愛繪本風卡片陰影與立體按鈕 */
+        .storybook-card {
+            box-shadow: 0 12px 0 rgba(0, 0, 0, 0.08), 0 20px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-ice {
+            background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+            box-shadow: 0 8px 0 #0369a1, 0 14px 20px rgba(2, 132, 199, 0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-ice:active, .btn-ice.pressed {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #0369a1, 0 4px 10px rgba(2, 132, 199, 0.35);
+        }
+
+        .btn-fire {
+            background: linear-gradient(180deg, #fb923c 0%, #ea580c 100%);
+            box-shadow: 0 8px 0 #c2410c, 0 14px 20px rgba(234, 88, 12, 0.35);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-fire:active, .btn-fire.pressed {
+            transform: translateY(6px);
+            box-shadow: 0 2px 0 #c2410c, 0 4px 10px rgba(234, 88, 12, 0.35);
+        }
+
+        .btn-primary {
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.18), 0 10px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.1s ease, box-shadow 0.1s ease;
+        }
+        .btn-primary:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.18);
+        }
+
+        /* 卡片飛向左右動畫 */
+        @keyframes flyLeft {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(-180px, 120px) scale(0.3) rotate(-25deg); opacity: 0; }
+        }
+        @keyframes flyRight {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: translate(180px, 120px) scale(0.3) rotate(25deg); opacity: 0; }
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.6); opacity: 0; }
+            70% { transform: scale(1.06); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        @keyframes gentleShake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        @keyframes particlePop {
+            0% { transform: translate(0, 0) scale(0.5); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(1.4); opacity: 0; }
+        }
+
+        .anim-fly-left { animation: flyLeft 0.42s cubic-bezier(0.36, 0, 0.66, -0.56) forwards; }
+        .anim-fly-right { animation: flyRight 0.42s cubic-bezier(0.36, 0, 0.66, -0.56) forwards; }
+        .anim-pop-in { animation: popIn 0.32s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+        .anim-shake { animation: gentleShake 0.42s ease-in-out; }
+        .anim-float { animation: floatSlow 3s ease-in-out infinite; }
+
+        .particle {
+            position: fixed;
+            pointer-events: none;
+            z-index: 60;
+            font-size: 2rem;
+            animation: particlePop 0.75s ease-out forwards;
+        }
+
+        /* 開關樣式 */
+        .toggle-pill {
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+
+        /* 國字部首著色提示專用排版 */
+        .char-display {
+            font-size: clamp(5.5rem, 18vw, 8.5rem);
+            line-height: 1.1;
+            font-weight: 900;
+            letter-spacing: 0.02em;
+        }
+
+        /* 注音樣式 */
+        .zhuyin-badge {
+            letter-spacing: 0.15em;
+        }
+
+        /* 自訂捲軸（結算頁清單） */
+        .custom-scroll::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 9999px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-3 sm:p-5 text-slate-800">
+
+    <!-- 主容器 -->
+    <div id="app" class="w-full max-w-2xl mx-auto relative">
+
+        <!-- ================= 1. 首頁 ================= -->
+        <section id="screen-home" class="bg-white/90 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-10 storybook-card border-4 border-white text-center relative overflow-hidden">
+            <!-- 裝飾背景泡泡 -->
+            <div class="absolute -top-10 -left-10 w-36 h-36 bg-sky-200/50 rounded-full blur-xl pointer-events-none"></div>
+            <div class="absolute -bottom-10 -right-10 w-36 h-36 bg-orange-200/50 rounded-full blur-xl pointer-events-none"></div>
+
+            <!-- 右上角音效開關 -->
+            <div class="flex justify-end mb-2 relative z-10">
+                <button onclick="toggleSound()" class="sound-toggle-btn flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition active:scale-95 border border-slate-200">
+                    <span class="sound-icon text-lg">🔊</span>
+                    <span class="sound-label">音效開</span>
+                </button>
+            </div>
+
+            <!-- 企鵝與恐龍吉祥物 -->
+            <div class="flex items-center justify-center gap-6 sm:gap-10 mb-4 relative z-10">
+                <div class="flex flex-col items-center anim-float" style="animation-delay: 0s;">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-sky-100 border-4 border-sky-300 flex items-center justify-center text-5xl sm:text-6xl shadow-md">
+                        🐧
+                    </div>
+                    <span class="mt-2 px-3 py-0.5 rounded-full bg-sky-500 text-white font-bold text-sm shadow-sm">冫 冰山隊</span>
+                </div>
+
+                <div class="text-2xl sm:text-3xl font-black text-slate-400">VS</div>
+
+                <div class="flex flex-col items-center anim-float" style="animation-delay: 1.5s;">
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-orange-100 border-4 border-orange-300 flex items-center justify-center text-5xl sm:text-6xl shadow-md">
+                        🦖
+                    </div>
+                    <span class="mt-2 px-3 py-0.5 rounded-full bg-orange-500 text-white font-bold text-sm shadow-sm">火 火山隊</span>
+                </div>
+            </div>
+
+            <!-- 大標題 -->
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight mb-3 relative z-10">
+                <span class="text-sky-600">冰火</span><span class="text-slate-800">部首</span><span class="text-orange-600">大挑戰</span>
+            </h1>
+
+            <!-- 一句話教學說明 -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-3 mb-7 max-w-lg mx-auto relative z-10">
+                <p class="text-base sm:text-lg font-bold text-amber-900 leading-relaxed">
+                    把「<span class="text-sky-600 font-black text-xl">冫</span>」部的字送回<span class="text-sky-600">冰山</span>，把「<span class="text-orange-600 font-black text-xl">火</span>」部的字送回<span class="text-orange-600">火山</span>！
+                </p>
+            </div>
+
+            <!-- 遊戲模式選擇 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
+                <button onclick="startGame('practice')" class="btn-primary bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-400 hover:to-emerald-600 text-white rounded-3xl p-5 flex flex-col items-center gap-1 border-2 border-emerald-300 cursor-pointer">
+                    <span class="text-3xl mb-1">📘</span>
+                    <span class="text-2xl font-black">練習模式</span>
+                    <span class="text-emerald-50 font-bold text-sm bg-emerald-700/25 px-3 py-1 rounded-full">32 題・不限時</span>
+                </button>
+
+                <button onclick="startGame('challenge')" class="btn-primary bg-gradient-to-b from-rose-400 to-rose-500 hover:from-rose-400 hover:to-rose-600 text-white rounded-3xl p-5 flex flex-col items-center gap-1 border-2 border-rose-300 cursor-pointer">
+                    <span class="text-3xl mb-1">⚡</span>
+                    <span class="text-2xl font-black">挑戰模式</span>
+                    <span class="text-rose-50 font-bold text-sm bg-rose-700/25 px-3 py-1 rounded-full">30 秒搶答挑戰</span>
+                </button>
+            </div>
+
+            <!-- 小提示 -->
+            <p class="mt-6 text-xs sm:text-sm font-bold text-slate-400 relative z-10">
+                💡 小秘訣：也可以用鍵盤的「← 左方向鍵」和「→ 右方向鍵」來作答喔！
+            </p>
+        </section>
+
+        <!-- ================= 2. 遊戲畫面 ================= -->
+        <section id="screen-game" class="hidden flex-col gap-3 sm:gap-4">
+            <!-- 頂部狀態列 -->
+            <div class="bg-white/90 backdrop-blur-md rounded-3xl p-3 sm:p-4 shadow-lg border-2 border-white flex flex-wrap items-center justify-between gap-2">
+                <!-- 左側：分數與連擊 -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <div class="bg-amber-100 border-2 border-amber-300 rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+                        <span class="text-lg">⭐</span>
+                        <span id="hud-score" class="text-xl font-black text-amber-800">0</span>
+                    </div>
+
+                    <div id="hud-combo-box" class="bg-purple-100 border-2 border-purple-300 rounded-2xl px-3 py-1.5 flex items-center gap-1.5 transition-transform">
+                        <span class="text-lg">🔥</span>
+                        <span id="hud-combo" class="text-base sm:text-lg font-black text-purple-800">0 連擊</span>
+                    </div>
+                </div>
+
+                <!-- 中間：進度 / 倒數 -->
+                <div class="bg-slate-100 border-2 border-slate-200 rounded-2xl px-3.5 py-1.5 flex items-center gap-1.5">
+                    <span id="hud-progress-icon" class="text-lg">📝</span>
+                    <span id="hud-progress" class="text-lg font-black text-slate-700">1 / 32</span>
+                </div>
+
+                <!-- 右側：功能開關 -->
+                <div class="flex items-center gap-1.5 ml-auto sm:ml-0">
+                    <button onclick="toggleRadicalColor()" id="btn-color-hint" title="切換部首顏色提示" class="toggle-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-100 border-slate-300 text-slate-500">
+                        <span>🎨</span>
+                        <span class="hidden sm:inline">部首色:</span>
+                        <span id="color-hint-label">關</span>
+                    </button>
+
+                    <button onclick="toggleZhuyin()" id="btn-zhuyin-hint" title="切換注音顯示" class="toggle-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 cursor-pointer bg-emerald-100 border-emerald-300 text-emerald-800">
+                        <span>ㄅ</span>
+                        <span id="zhuyin-hint-label">開</span>
+                    </button>
+
+                    <button onclick="toggleSound()" title="音效開關" class="sound-toggle-btn flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 text-lg cursor-pointer">
+                        <span class="sound-icon">🔊</span>
+                    </button>
+
+                    <button onclick="confirmGoHome()" title="回首頁" class="flex items-center justify-center w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 border-2 border-slate-200 text-base font-bold text-slate-600 cursor-pointer">
+                        🏠
+                    </button>
+                </div>
+            </div>
+
+            <!-- 鼓勵語飄浮條 -->
+            <div class="h-8 flex items-center justify-center">
+                <div id="feedback-banner" class="hidden px-4 py-1 rounded-full font-black text-base sm:text-lg shadow-md border-2 border-white"></div>
+            </div>
+
+            <!-- 中央大字卡 -->
+            <div class="relative flex items-center justify-center min-h-[260px] sm:min-h-[300px]">
+                <div id="word-card" class="w-full max-w-sm bg-white rounded-[2.5rem] p-6 sm:p-8 storybook-card border-4 border-white flex flex-col items-center justify-center text-center relative overflow-hidden">
+                    <!-- 頂部小標籤 -->
+                    <div class="text-xs sm:text-sm font-bold text-slate-400 mb-2 tracking-wider">這個字是哪個部首呢？</div>
+
+                    <!-- 國字顯示區（支援部首著色） -->
+                    <div id="card-char-container" class="char-display my-2 text-slate-900 select-none">
+                        冰
+                    </div>
+
+                    <!-- 注音 -->
+                    <div id="card-zhuyin" class="zhuyin-badge mt-2 px-4 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-xl sm:text-2xl border-2 border-amber-200">
+                        ㄅㄧㄥ
+                    </div>
+
+                    <!-- 造詞提示 -->
+                    <div id="card-words" class="mt-3 text-lg sm:text-xl font-bold text-slate-600">
+                        冰塊、溜冰
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部兩個超大互動按鈕 -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-5 mt-1">
+                <!-- 左邊：冰山（冫部） -->
+                <button id="btn-answer-ice" onclick="submitAnswer('ice')" class="btn-ice rounded-[2rem] p-4 sm:p-6 text-white flex flex-col items-center justify-center gap-1 border-2 border-sky-200 cursor-pointer min-h-[120px] sm:min-h-[140px]">
+                    <div class="flex items-center gap-2">
+                        <span class="text-4xl sm:text-5xl drop-shadow">🐧</span>
+                        <span class="text-3xl sm:text-4xl font-black bg-white/25 rounded-2xl px-3 py-0.5 border border-white/40">冫</span>
+                    </div>
+                    <span class="text-xl sm:text-2xl font-black tracking-wide mt-1">冰山（兩點水）</span>
+                    <span class="text-xs font-bold text-sky-100 hidden sm:inline">← 按左方向鍵</span>
+                </button>
+
+                <!-- 右邊：火山（火部） -->
+                <button id="btn-answer-fire" onclick="submitAnswer('fire')" class="btn-fire rounded-[2rem] p-4 sm:p-6 text-white flex flex-col items-center justify-center gap-1 border-2 border-orange-200 cursor-pointer min-h-[120px] sm:min-h-[140px]">
+                    <div class="flex items-center gap-2">
+                        <span class="text-4xl sm:text-5xl drop-shadow">🦖</span>
+                        <span class="text-3xl sm:text-4xl font-black bg-white/25 rounded-2xl px-3 py-0.5 border border-white/40">火</span>
+                    </div>
+                    <span class="text-xl sm:text-2xl font-black tracking-wide mt-1">火山（火部）</span>
+                    <span class="text-xs font-bold text-orange-100 hidden sm:inline">按右方向鍵 →</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= 3. 結算畫面 ================= -->
+        <section id="screen-result" class="hidden bg-white/95 backdrop-blur-md rounded-[2.5rem] p-6 sm:p-8 storybook-card border-4 border-white text-center">
+            <!-- 稱號與獎盃 -->
+            <div class="text-6xl mb-2 anim-float">🏆</div>
+            <div id="result-title-badge" class="inline-block px-5 py-1.5 rounded-full bg-gradient-to-r from-sky-500 to-orange-500 text-white font-black text-xl sm:text-2xl shadow-md mb-4">
+                冰火小達人
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-800 mb-5">挑戰完成！</h2>
+
+            <!-- 數據統計卡片 -->
+            <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6">
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-amber-700">總得分</div>
+                    <div id="res-score" class="text-2xl sm:text-3xl font-black text-amber-600 mt-1">0</div>
+                </div>
+                <div class="bg-emerald-50 border-2 border-emerald-200 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-emerald-700">答對題數</div>
+                    <div id="res-correct" class="text-2xl sm:text-3xl font-black text-emerald-600 mt-1">0</div>
+                </div>
+                <div class="bg-purple-50 border-2 border-purple-200 rounded-2xl p-3">
+                    <div class="text-xs sm:text-sm font-bold text-purple-700">最高連擊</div>
+                    <div id="res-combo" class="text-2xl sm:text-3xl font-black text-purple-600 mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- 需要再練習的字清單 -->
+            <div class="text-left bg-slate-50 border-2 border-slate-200 rounded-3xl p-4 mb-6">
+                <h3 class="text-base sm:text-lg font-black text-slate-700 mb-3 flex items-center gap-2">
+                    <span>📖</span>
+                    <span id="review-heading">本次答錯需要再練習的字</span>
+                </h3>
+                <div id="review-list" class="max-h-52 overflow-y-auto custom-scroll flex flex-col gap-2 pr-1">
+                    <!-- JS 動態產生 -->
+                </div>
+            </div>
+
+            <!-- 操作按鈕 -->
+            <div class="grid grid-cols-2 gap-3 sm:gap-4">
+                <button onclick="restartGame()" class="btn-primary bg-gradient-to-b from-sky-400 to-sky-500 text-white rounded-2xl py-4 font-black text-lg sm:text-xl border-2 border-sky-300 cursor-pointer">
+                    🔄 再玩一次
+                </button>
+                <button onclick="goHome()" class="btn-primary bg-gradient-to-b from-slate-200 to-slate-300 text-slate-700 rounded-2xl py-4 font-black text-lg sm:text-xl border-2 border-slate-300 cursor-pointer">
+                    🏠 回首頁
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- ================= 答錯溫柔提示視窗 ================= -->
+    <div id="modal-wrong" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2.5rem] p-6 sm:p-8 max-w-sm w-full storybook-card border-4 border-amber-200 text-center anim-pop-in">
+            <div id="wrong-icon" class="text-6xl mb-2">💡</div>
+            <h3 class="text-2xl font-black text-slate-800 mb-2">差一點點喔！</h3>
+            
+            <div id="wrong-char-box" class="my-3 inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-slate-50 border-4 border-slate-200 text-6xl font-black">
+                炒
+            </div>
+
+            <p id="wrong-tip-text" class="text-lg font-bold text-slate-700 leading-relaxed mb-6">
+                「炒」是火部的字喔，炒菜要用火！
+            </p>
+
+            <button onclick="closeWrongModal()" class="btn-primary w-full bg-gradient-to-b from-amber-400 to-amber-500 text-white font-black text-xl py-3.5 rounded-2xl border-2 border-amber-300 cursor-pointer">
+                我知道了，下一題 👍
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ================= 題庫資料（國小二年級繁體中文，嚴格指定 32 字） =================
+        // highlightMode: 'left' 左邊, 'bottom' 下面(火/灬), 'bottom-dots' 下面兩點(冬), 'full' 整個字
+        const QUESTION_BANK = [
+            // 1. 冰部的字（共 11 字）
+            { char: '冰', radical: 'ice', zhuyin: 'ㄅㄧㄥ', words: '冰塊', tip: '「冰」是冫部（兩點水），水變冷就會結成冰喔！', highlightMode: 'left' },
+            { char: '凋', radical: 'ice', zhuyin: 'ㄉㄧㄠ', words: '凋謝', tip: '「凋」是冫部（兩點水），天氣變冷花朵會凋謝！', highlightMode: 'left' },
+            { char: '冬', radical: 'ice', zhuyin: 'ㄉㄨㄥ', words: '冬天', tip: '「冬」是冫部（兩點水），下面兩點就是冰冷的記號！', highlightMode: 'bottom-dots' },
+            { char: '凍', radical: 'ice', zhuyin: 'ㄉㄨㄥˋ', words: '結凍', tip: '「凍」是冫部（兩點水），冰凍起來硬邦邦！', highlightMode: 'left' },
+            { char: '凝', radical: 'ice', zhuyin: 'ㄋㄧㄥˊ', words: '凝固', tip: '「凝」是冫部（兩點水），東西遇冷會凝固起來！', highlightMode: 'left' },
+            { char: '冷', radical: 'ice', zhuyin: 'ㄌㄥˇ', words: '很冷', tip: '「冷」是冫部（兩點水），天氣冷冰冰！', highlightMode: 'left' },
+            { char: '冽', radical: 'ice', zhuyin: 'ㄌㄧㄝˋ', words: '凜冽', tip: '「冽」是冫部（兩點水），形容寒風刺骨很冰冷喔！', highlightMode: 'left' },
+            { char: '凌', radical: 'ice', zhuyin: 'ㄌㄧㄥˊ', words: '凌晨', tip: '「凌」是冫部（兩點水），左邊是冰冷的兩點喔！', highlightMode: 'left' },
+            { char: '凜', radical: 'ice', zhuyin: 'ㄌㄧㄣˇ', words: '凜冽', tip: '「凜」是冫部（兩點水），形容天氣非常寒冷！', highlightMode: 'left' },
+            { char: '冶', radical: 'ice', zhuyin: 'ㄧㄝˇ', words: '冶金', tip: '「冶」是冫部（兩點水），左邊只有兩點喔！', highlightMode: 'left' },
+            { char: '准', radical: 'ice', zhuyin: 'ㄓㄨㄣˇ', words: '准許', tip: '「准」是冫部（兩點水），左邊是冰冷的兩點水喔！', highlightMode: 'left' },
+
+            // 2. 火部的字（共 21 字）
+            { char: '炮', radical: 'fire', zhuyin: 'ㄆㄠˋ', words: '鞭炮', tip: '「炮」是火部，放鞭炮需要點火喔！', highlightMode: 'left' },
+            { char: '爆', radical: 'fire', zhuyin: 'ㄅㄠˋ', words: '爆炸', tip: '「爆」是火部，左邊有一個大大的「火」喔！', highlightMode: 'left' },
+            { char: '烹', radical: 'fire', zhuyin: 'ㄆㄥ', words: '烹飪', tip: '「烹」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '無', radical: 'fire', zhuyin: 'ㄨˊ', words: '沒有／無敵', tip: '「無」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '煩', radical: 'fire', zhuyin: 'ㄈㄢˊ', words: '煩惱', tip: '「煩」是火部，左邊是「火」，心裡像燒著火一樣煩！', highlightMode: 'left' },
+            { char: '灰', radical: 'fire', zhuyin: 'ㄏㄨㄟ', words: '灰塵', tip: '「灰」是火部，裡面藏著一個「火」，東西燒完會變成灰！', highlightMode: 'full' },
+            { char: '熱', radical: 'fire', zhuyin: 'ㄖㄜˋ', words: '很熱', tip: '「熱」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '焚', radical: 'fire', zhuyin: 'ㄈㄣˊ', words: '焚燒', tip: '「焚」是火部，下面有一個大大的「火」在燒木頭喔！', highlightMode: 'bottom' },
+            { char: '烈', radical: 'fire', zhuyin: 'ㄌㄧㄝˋ', words: '烈日', tip: '「烈」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '炭', radical: 'fire', zhuyin: 'ㄊㄢˋ', words: '木炭', tip: '「炭」是火部，烤肉用的木炭會生火喔！', highlightMode: 'bottom' },
+            { char: '燙', radical: 'fire', zhuyin: 'ㄊㄤˋ', words: '好燙', tip: '「燙」是火部，下面有一個「火」，小心好燙！', highlightMode: 'bottom' },
+            { char: '熊', radical: 'fire', zhuyin: 'ㄒㄩㄥˊ', words: '小熊', tip: '「熊」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '熟', radical: 'fire', zhuyin: 'ㄕㄨˊ', words: '煮熟', tip: '「熟」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '炎', radical: 'fire', zhuyin: 'ㄧㄢˊ', words: '發炎／炎熱', tip: '「炎」是兩個火疊在一起，當然是火部喔！', highlightMode: 'full' },
+            { char: '熨', radical: 'fire', zhuyin: 'ㄩㄣˋ', words: '熨斗', tip: '「熨」是火部，下面有一個「火」，熨斗熱熱的！', highlightMode: 'bottom' },
+            { char: '烏', radical: 'fire', zhuyin: 'ㄨ', words: '烏鴉', tip: '「烏」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '煙', radical: 'fire', zhuyin: 'ㄧㄢ', words: '煙火', tip: '「煙」是火部，燒東西的時候會冒煙！', highlightMode: 'left' },
+            { char: '照', radical: 'fire', zhuyin: 'ㄓㄠˋ', words: '太陽照耀', tip: '「照」是火部喔！下面的「灬」（四點火）是火部的變形！', highlightMode: 'bottom' },
+            { char: '燥', radical: 'fire', zhuyin: 'ㄗㄠˋ', words: '乾燥', tip: '「燥」是火部，火烤得乾乾的叫做乾燥！', highlightMode: 'left' },
+            { char: '炒', radical: 'fire', zhuyin: 'ㄔㄠˇ', words: '炒飯', tip: '「炒」是火部的字喔，炒飯要用火！', highlightMode: 'left' },
+            { char: '燒', radical: 'fire', zhuyin: 'ㄕㄠ', words: '發燒', tip: '「燒」是火部，用火燃燒熱呼呼！', highlightMode: 'left' }
+        ];
+
+        // 答對鼓勵語
+        const PRAISES = ['太棒了！🎉', '好厲害！⭐', '答對囉！💯', '冰雪聰明！🐧', '火力全開！🦖', '超級棒！✨'];
+
+        // ================= 遊戲狀態變數 =================
+        let state = {
+            mode: 'practice', // 'practice' | 'challenge'
+            soundOn: true,
+            colorHintOn: false,
+            zhuyinOn: true,
+            score: 0,
+            combo: 0,
+            maxCombo: 0,
+            correctCount: 0,
+            totalAnswered: 0,
+            questionIndex: 0,
+            practiceTotal: 32,
+            timeLeft: 30,
+            timerId: null,
+            deck: [],
+            wrongList: [],
+            currentQuestion: null,
+            isLocked: false
+        };
+
+        // ================= Web Audio API 可愛合成音效 =================
+        let audioCtx = null;
+
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new AudioContext();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, duration, delay = 0, volume = 0.15) {
+            if (!state.soundOn) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+
+                gain.gain.setValueAtTime(0.001, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(volume, ctx.currentTime + delay + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + duration + 0.02);
+            } catch (e) {
+                // 忽略瀏覽器音訊限制錯誤
+            }
+        }
+
+        // 答對叮咚聲
+        function playCorrectSound() {
+            playTone(587.33, 'sine', 0.18, 0, 0.18);      // D5
+            playTone(880.00, 'sine', 0.30, 0.1, 0.18);    // A5
+        }
+
+        // 答錯溫柔提示音
+        function playWrongSound() {
+            playTone(300, 'triangle', 0.22, 0, 0.16);
+            playTone(230, 'triangle', 0.32, 0.16, 0.14);
+        }
+
+        // 過關歡呼聲
+        function playWinSound() {
+            const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 E5 G5 C6
+            notes.forEach((n, i) => {
+                playTone(n, 'sine', 0.28, i * 0.12, 0.18);
+            });
+            playTone(1046.50, 'triangle', 0.5, 0.5, 0.12);
+        }
+
+        // ================= 工具函式 =================
+        function shuffle(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function showScreen(screenId) {
+            ['screen-home', 'screen-game', 'screen-result'].forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    if (id === 'screen-game') el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    if (id === 'screen-game') el.classList.remove('flex');
+                }
+            });
+        }
+
+        // ================= 開關切換 =================
+        function toggleSound() {
+            state.soundOn = !state.soundOn;
+            document.querySelectorAll('.sound-icon').forEach(el => {
+                el.textContent = state.soundOn ? '🔊' : '🔇';
+            });
+            document.querySelectorAll('.sound-label').forEach(el => {
+                el.textContent = state.soundOn ? '音效開' : '音效關';
+            });
+            if (state.soundOn) playTone(660, 'sine', 0.12, 0, 0.12);
+        }
+
+        function toggleRadicalColor() {
+            state.colorHintOn = !state.colorHintOn;
+            const btn = document.getElementById('btn-color-hint');
+            const label = document.getElementById('color-hint-label');
+            if (state.colorHintOn) {
+                btn.className = 'toggle-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 cursor-pointer bg-sky-100 border-sky-300 text-sky-800';
+                label.textContent = '開';
+            } else {
+                btn.className = 'toggle-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-100 border-slate-300 text-slate-500';
+                label.textContent = '關';
+            }
+            if (state.currentQuestion) renderCurrentChar();
+        }
+
+        function toggleZhuyin() {
+            state.zhuyinOn = !state.zhuyinOn;
+            const btn = document.getElementById('btn-zhuyin-hint');
+            const label = document.getElementById('zhuyin-hint-label');
+            const zyEl = document.getElementById('card-zhuyin');
+            if (state.zhuyinOn) {
+                btn.className = 'toggle-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 cursor-pointer bg-emerald-100 border-emerald-300 text-emerald-800';
+                label.textContent = '開';
+                zyEl.classList.remove('hidden');
+            } else {
+                btn.className = 'toggle-pill flex items-center gap-1 px-2.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border-2 cursor-pointer bg-slate-100 border-slate-300 text-slate-500';
+                label.textContent = '關';
+                zyEl.classList.add('hidden');
+            }
+        }
+
+        // ================= 繪製國字與部首著色提示 =================
+        // 使用 SVG 遮罩技巧精準將左邊「冫/火」、下方「火/冬兩點」或整字上色
+        function renderCurrentChar() {
+            const q = state.currentQuestion;
+            const container = document.getElementById('card-char-container');
+            if (!q) return;
+
+            if (!state.colorHintOn) {
+                container.innerHTML = `<span class="text-slate-900">${q.char}</span>`;
+                return;
+            }
+
+            const color = q.radical === 'ice' ? '#0284c7' : '#ea580c'; // 藍 / 橘紅
+            const baseColor = '#1e293b';
+
+            // 預設整字著色（例如 火、炎）
+            if (q.highlightMode === 'full') {
+                container.innerHTML = `<span style="color:${color}">${q.char}</span>`;
+                return;
+            }
+
+            // 利用 clip-path 分層疊加，保持國字字形完美對齊
+            let clipStyle = '';
+            if (q.highlightMode === 'left') {
+                // 左邊部首比例（冫較窄約 33%，火略寬約 38%）
+                const rightInset = q.radical === 'ice' ? '65%' : '60%';
+                clipStyle = `inset(0 ${rightInset} 0 0)`;
+            } else if (q.highlightMode === 'bottom') {
+                // 如「燙」下方的火
+                clipStyle = `inset(52% 10% 0 10%)`;
+            } else if (q.highlightMode === 'bottom-dots') {
+                // 如「冬」下方的兩點
+                clipStyle = `inset(62% 20% 0 20%)`;
+            }
+
+            container.innerHTML = `
+                <div class="relative inline-block leading-none">
+                    <span style="color:${baseColor}">${q.char}</span>
+                    <span aria-hidden="true" class="absolute inset-0 pointer-events-none" style="color:${color}; clip-path:${clipStyle}; -webkit-clip-path:${clipStyle};">${q.char}</span>
+                </div>
+            `;
+        }
+
+        // ================= 遊戲流程控制 =================
+        function startGame(mode) {
+            state.mode = mode;
+            state.score = 0;
+            state.combo = 0;
+            state.maxCombo = 0;
+            state.correctCount = 0;
+            state.totalAnswered = 0;
+            state.questionIndex = 0;
+            state.wrongList = [];
+            state.isLocked = false;
+            state.deck = shuffle(QUESTION_BANK);
+
+            if (state.timerId) clearInterval(state.timerId);
+
+            updateHUD();
+            showScreen('screen-game');
+
+            if (mode === 'challenge') {
+                state.timeLeft = 30;
+                document.getElementById('hud-progress-icon').textContent = '⏱️';
+                document.getElementById('hud-progress').textContent = `${state.timeLeft} 秒`;
+                state.timerId = setInterval(() => {
+                    // 若答錯提示窗開著，暫停倒數，讓小朋友安心看解釋
+                    if (!document.getElementById('modal-wrong').classList.contains('hidden')) return;
+                    state.timeLeft--;
+                    document.getElementById('hud-progress').textContent = `${state.timeLeft} 秒`;
+                    if (state.timeLeft <= 10) {
+                        document.getElementById('hud-progress').classList.add('text-rose-600');
+                    }
+                    if (state.timeLeft <= 0) {
+                        clearInterval(state.timerId);
+                        endGame();
+                    }
+                }, 1000);
+            } else {
+                document.getElementById('hud-progress-icon').textContent = '📝';
+                document.getElementById('hud-progress').classList.remove('text-rose-600');
+            }
+
+            nextQuestion();
+        }
+
+        function restartGame() {
+            startGame(state.mode);
+        }
+
+        function goHome() {
+            if (state.timerId) clearInterval(state.timerId);
+            document.getElementById('modal-wrong').classList.add('hidden');
+            showScreen('screen-home');
+        }
+
+        function confirmGoHome() {
+            goHome();
+        }
+
+        function updateHUD() {
+            document.getElementById('hud-score').textContent = state.score;
+            document.getElementById('hud-combo').textContent = `${state.combo} 連擊`;
+            if (state.mode === 'practice') {
+                const displayIdx = Math.min(state.questionIndex + 1, state.practiceTotal);
+                document.getElementById('hud-progress').textContent = `${displayIdx} / ${state.practiceTotal}`;
+            }
+        }
+
+        function nextQuestion() {
+            // 練習模式 10 題結束
+            if (state.mode === 'practice' && state.questionIndex >= state.practiceTotal) {
+                endGame();
+                return;
+            }
+
+            // 挑戰模式若題庫抽完則重新洗牌
+            if (state.deck.length === 0) {
+                state.deck = shuffle(QUESTION_BANK);
+            }
+
+            state.currentQuestion = state.deck.pop();
+            state.isLocked = false;
+
+            const card = document.getElementById('word-card');
+            card.className = 'w-full max-w-sm bg-white rounded-[2.5rem] p-6 sm:p-8 storybook-card border-4 border-white flex flex-col items-center justify-center text-center relative overflow-hidden anim-pop-in';
+
+            renderCurrentChar();
+            document.getElementById('card-zhuyin').textContent = state.currentQuestion.zhuyin;
+            document.getElementById('card-words').textContent = state.currentQuestion.words;
+
+            updateHUD();
+        }
+
+        // ================= 作答與回饋動畫 =================
+        function spawnParticles(side) {
+            const emojis = side === 'ice' ? ['⭐', '❄️', '💙', '✨'] : ['⭐', '🔥', '🧡', '💖'];
+            const originX = side === 'ice' ? window.innerWidth * 0.28 : window.innerWidth * 0.72;
+            const originY = window.innerHeight * 0.72;
+
+            for (let i = 0; i < 10; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.4;
+                const dist = 65 + Math.random() * 75;
+                p.style.left = `${originX}px`;
+                p.style.top = `${originY}px`;
+                p.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                p.style.setProperty('--ty', `${Math.sin(angle) * dist - 30}px`);
+                document.body.appendChild(p);
+                setTimeout(() => p.remove(), 780);
+            }
+        }
+
+        function showFeedbackBanner(text, isIce) {
+            const banner = document.getElementById('feedback-banner');
+            banner.textContent = text;
+            banner.className = `px-5 py-1 rounded-full font-black text-base sm:text-lg shadow-md border-2 border-white anim-pop-in ${
+                isIce ? 'bg-sky-500 text-white' : 'bg-orange-500 text-white'
+            }`;
+            setTimeout(() => {
+                banner.classList.add('hidden');
+            }, 900);
+        }
+
+        function submitAnswer(choice) {
+            if (state.isLocked || !state.currentQuestion) return;
+            state.isLocked = true;
+            state.totalAnswered++;
+
+            const q = state.currentQuestion;
+            const isCorrect = (choice === q.radical);
+            const card = document.getElementById('word-card');
+
+            if (isCorrect) {
+                playCorrectSound();
+                state.combo++;
+                if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+                state.correctCount++;
+                // 基礎 10 分 + 連擊獎勵
+                state.score += 10 + Math.min(state.combo - 1, 5) * 2;
+                state.questionIndex++;
+
+                // 連擊框小跳動
+                const comboBox = document.getElementById('hud-combo-box');
+                comboBox.style.transform = 'scale(1.18)';
+                setTimeout(() => comboBox.style.transform = 'scale(1)', 200);
+
+                // 卡片飛向對應基地
+                card.classList.remove('anim-pop-in');
+                void card.offsetWidth;
+                card.classList.add(choice === 'ice' ? 'anim-fly-left' : 'anim-fly-right');
+
+                spawnParticles(choice);
+                const praise = PRAISES[Math.floor(Math.random() * PRAISES.length)];
+                showFeedbackBanner(praise, choice === 'ice');
+
+                updateHUD();
+                setTimeout(nextQuestion, 460);
+            } else {
+                playWrongSound();
+                state.combo = 0;
+                // 記錄答錯的字（避免重複加入同一個字）
+                if (!state.wrongList.some(item => item.char === q.char)) {
+                    state.wrongList.push(q);
+                }
+                state.questionIndex++;
+
+                card.classList.remove('anim-pop-in');
+                void card.offsetWidth;
+                card.classList.add('anim-shake');
+
+                updateHUD();
+                setTimeout(() => openWrongModal(q), 360);
+            }
+        }
+
+        function openWrongModal(q) {
+            const modal = document.getElementById('modal-wrong');
+            const charBox = document.getElementById('wrong-char-box');
+            const icon = document.getElementById('wrong-icon');
+            const tipText = document.getElementById('wrong-tip-text');
+
+            if (q.radical === 'ice') {
+                icon.textContent = '🐧';
+                charBox.className = 'my-3 inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-sky-50 border-4 border-sky-300 text-6xl font-black text-sky-700';
+            } else {
+                icon.textContent = '🦖';
+                charBox.className = 'my-3 inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-orange-50 border-4 border-orange-300 text-6xl font-black text-orange-700';
+            }
+
+            charBox.textContent = q.char;
+            tipText.textContent = q.tip;
+            modal.classList.remove('hidden');
+        }
+
+        function closeWrongModal() {
+            document.getElementById('modal-wrong').classList.add('hidden');
+            nextQuestion();
+        }
+
+        // ================= 結算畫面 =================
+        function getPlayerTitle(score, correct) {
+            if (score >= 150 || (state.mode === 'practice' && correct === state.practiceTotal)) return '👑 冰火超級小博士';
+            if (score >= 90 || (state.mode === 'practice' && correct >= 24)) return '🌟 冰火小達人';
+            if (score >= 50 || (state.mode === 'practice' && correct >= 15)) return '🧭 部首探險家';
+            return '🌱 勇敢小新手';
+        }
+
+        function endGame() {
+            if (state.timerId) clearInterval(state.timerId);
+            playWinSound();
+
+            document.getElementById('res-score').textContent = state.score;
+            document.getElementById('res-correct').textContent =
+                state.mode === 'practice' ? `${state.correctCount} / ${state.practiceTotal}` : `${state.correctCount} 題`;
+            document.getElementById('res-combo').textContent = state.maxCombo;
+            document.getElementById('result-title-badge').textContent = getPlayerTitle(state.score, state.correctCount);
+
+            const reviewList = document.getElementById('review-list');
+            const reviewHeading = document.getElementById('review-heading');
+
+            if (state.wrongList.length === 0) {
+                reviewHeading.textContent = '太厲害了！全部答對 🎉';
+                reviewList.innerHTML = `
+                    <div class="text-center py-6 text-emerald-600 font-black text-lg">
+                        沒有答錯的字喔！繼續保持～✨
+                    </div>
+                `;
+            } else {
+                reviewHeading.textContent = `本次答錯需要再練習的字（${state.wrongList.length} 個）`;
+                reviewList.innerHTML = state.wrongList.map(item => {
+                    const isIce = item.radical === 'ice';
+                    const badgeClass = isIce
+                        ? 'bg-sky-100 text-sky-700 border-sky-300'
+                        : 'bg-orange-100 text-orange-700 border-orange-300';
+                    const radicalName = isIce ? '🐧 冫部' : '🦖 火部';
+                    return `
+                        <div class="flex items-center justify-between bg-white rounded-2xl p-3 border border-slate-200 shadow-sm">
+                            <div class="flex items-center gap-3">
+                                <span class="text-3xl font-black text-slate-800 w-10 text-center">${item.char}</span>
+                                <div>
+                                    <div class="text-sm font-bold text-slate-500">${item.zhuyin}</div>
+                                    <div class="text-base font-bold text-slate-700">${item.words}</div>
+                                </div>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs sm:text-sm font-black border ${badgeClass}">
+                                ${radicalName}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            showScreen('screen-result');
+        }
+
+        // ================= 鍵盤操作支援 =================
+        window.addEventListener('keydown', (e) => {
+            const gameVisible = !document.getElementById('screen-game').classList.contains('hidden');
+            const modalVisible = !document.getElementById('modal-wrong').classList.contains('hidden');
+
+            if (modalVisible && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                closeWrongModal();
+                return;
+            }
+
+            if (!gameVisible || modalVisible) return;
+
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                const btn = document.getElementById('btn-answer-ice');
+                btn.classList.add('pressed');
+                setTimeout(() => btn.classList.remove('pressed'), 120);
+                submitAnswer('ice');
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                const btn = document.getElementById('btn-answer-fire');
+                btn.classList.add('pressed');
+                setTimeout(() => btn.classList.remove('pressed'), 120);
+                submitAnswer('fire');
+            }
+        });
+    </script>
+</body>
+</html>
